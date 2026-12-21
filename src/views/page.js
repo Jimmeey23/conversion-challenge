@@ -236,7 +236,7 @@ export function renderPage(model) {
     <summary>Rules</summary>
     <ul>
       <li>Only sales from 15 to 31 December count, and only with your name in Sold By on Momence.</li>
-      <li>A new client is anyone whose first-ever purchase at Physique 57 was on or after 1 October 2026.</li>
+      <li>A new client is anyone marked new in the client tracker whose first visit was on or after 1 October 2026. Repeat, staff and family visits don't count.</li>
       <li>A conversion is a new client's first purchase of anything except an intro offer: a single class, session, class pack or membership. Each client counts once, and only for a sale on or after their first class visit.</li>
       <li>Revenue is everything new clients pay after discounts, single classes included. Retail, gift cards and money credits don't count.</li>
       <li>Use only the approved December offers. Returns, refunds, cancellations or transfers up to 10 January 2027 come off your totals.</li>

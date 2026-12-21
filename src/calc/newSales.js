@@ -8,10 +8,20 @@
 // back to July 2023. A member counts as known under either their own id or the
 // id that paid for them, which is how family and shared profiles are caught.
 
+const NEW_SINCE = '2026-10-01';
 const NON_CONVERTING_KINDS = new Set(['Intro offer', 'Newcomers Special', 'Excluded']);
 
 export function newSales({ sales, prior, period, clients = new Map() }) {
-  const isNew = (r) => !prior.has(r.member_id) && !(r.paying_member_id && prior.has(r.paying_member_id));
+  // New members come from the client tracker: marked "New - ..." there, with a
+  // first visit on or after NEW_SINCE. The Sales sheet holds every member's
+  // transactions, so it can't say who is new. Only if the tracker can't be
+  // read does the old prior-sales check stand in.
+  const isNew = clients.size
+    ? (r) => {
+        const c = clients.get(r.member_id);
+        return !!c && c.isNew && c.firstVisit >= NEW_SINCE;
+      }
+    : (r) => !prior.has(r.member_id) && !(r.paying_member_id && prior.has(r.paying_member_id));
 
   const rows = sales.filter(
     (r) => r.day >= period.start && r.day <= period.end && r.kind !== 'Excluded' && r.revenue > 0 && isNew(r),
