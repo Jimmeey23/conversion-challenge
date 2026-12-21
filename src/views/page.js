@@ -237,7 +237,7 @@ export function renderPage(model) {
     <ul>
       <li>Only sales from 15 to 31 December count, and only with your name in Sold By on Momence.</li>
       <li>A new client is anyone marked new in the client tracker whose first visit was on or after 1 October 2026. Repeat, staff and family visits don't count.</li>
-      <li>A conversion is a new client's first purchase of anything except an intro offer: a single class, session, class pack or membership. Each client counts once, and only for a sale from 15 December on, made on or after their first class visit. The pass they used for that first visit doesn't count; the next purchase does. Members who already made that first purchase before 15 December are existing buyers: none of their sales count, for conversions or revenue.</li>
+      <li>A conversion is a new client's first purchase of anything except an intro offer: a single class, session, class pack or membership. Each client counts once, and only for a sale from 15 December on, made on or after their first class visit. The pass they used for that first visit doesn't count, for conversions or revenue; the next purchase does. Members who already made that first purchase before 15 December are existing buyers: none of their sales count, for conversions or revenue.</li>
       <li>Revenue is everything new clients pay after discounts, single classes included. Retail, gift cards and money credits don't count.</li>
       <li>Use only the approved December offers. Returns, refunds, cancellations or transfers up to 10 January 2027 come off your totals.</li>
       <li>Duplicate profiles, split purchases or holding back sales lead to disqualification.</li>

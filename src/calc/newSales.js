@@ -79,5 +79,5 @@ export function newSales({ sales, prior, period, clients = new Map() }) {
       trial: trialPass ? 1 : 0,
       in_week: r.day >= period.weekStart && r.day <= period.weekEnd ? 1 : 0,
     };
-  });
+  }).filter((r) => !r.trial); // the first-visit pass counts for nothing
 }
