@@ -15,6 +15,7 @@ export function board({ newSales, targets }) {
     const ct = Number(t.conversions_target);
     const rt = Number(t.revenue_target);
     return {
+      key: t.key,
       associate: t.associate,
       studio: t.studio,
       conversions: conv,

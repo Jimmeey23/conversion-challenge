@@ -1,3 +1,6 @@
+const dd = (o) =>
+  ` data-dd="${esc(JSON.stringify(o))}" role="button" tabindex="0" title="See the sales behind this number"`;
+
 import { CHALLENGE, PERIODS, PERIOD_IDS } from '../periods.js';
 
 const esc = (v) =>
@@ -39,9 +42,9 @@ function toGo(r) {
   return parts.join(' and ') + ' to go';
 }
 
-function meter(label, frac, valueHtml, target) {
+function meter(label, frac, valueHtml, target, dd = '') {
   const full = Number(frac) >= 1;
-  return `<div class="mt">
+  return `<div class="mt"${dd}>
           <div class="mt-top"><span>${esc(label)}</span><span>${valueHtml} / ${esc(target)}</span></div>
           <div class="mt-bar"><span class="${full ? 'mt-full' : ''}" style="width:${clampPct(frac)}%"></span></div>
         </div>`;
@@ -61,7 +64,7 @@ function podium(board) {
           <div class="pod-medal">${medals[i]}</div>
           <div class="pod-name">${esc(r.associate)}</div>
           <div class="pod-studio">${esc(r.studio)}</div>
-          <div class="pod-step">
+          <div class="pod-step"${dd({ by: r.key, t: r.associate + ' · all new-client sales' })}>
             <div class="pod-num">${esc(r.conversions)}</div>
             <div class="pod-unit">${r.conversions === 1 ? 'conversion' : 'conversions'}</div>
             <div class="pod-unit">${esc(inr(r.revenue))}</div>
@@ -82,7 +85,7 @@ function race(studios) {
       return `<div class="lane">
         <div class="lane-top">
           <span class="lane-name">${r.both_met === 'Yes' ? '🎉 ' : ''}${esc(r.studio)}</span>
-          <span class="lane-stats"><b>${esc(r.conversions)}</b> of ${esc(r.conversions_target)} conversions · <b>${esc(inr(r.revenue))}</b> of ${esc(inr(r.revenue_target))}</span>
+          <span class="lane-stats"><a class="dd-link"${dd({ studio: r.studio, conv: 1, t: r.studio + ' · conversions' })}><b>${esc(r.conversions)}</b> of ${esc(r.conversions_target)} conversions</a> · <a class="dd-link"${dd({ studio: r.studio, t: r.studio + ' · revenue' })}><b>${esc(inr(r.revenue))}</b> of ${esc(inr(r.revenue_target))}</a></span>
         </div>
         <div class="lane-road" role="img" aria-label="${esc(r.studio)} is ${esc(pct(p))} of the way to both targets">
           <div class="lane-fill" style="width:${p * 100}%"></div>
@@ -110,8 +113,8 @@ function leaderboard(board) {
             <span class="pl-studio">${esc(r.studio)}</span>
           </div>
           <div class="pl-bars">
-            ${meter('Conversions', r.conversions_pct, `<b>${esc(r.conversions)}</b>`, String(r.conversions_target))}
-            ${meter('Revenue', r.revenue_pct, `<b>${esc(inr(r.revenue))}</b>`, inr(r.revenue_target))}
+            ${meter('Conversions', r.conversions_pct, `<b>${esc(r.conversions)}</b>`, String(r.conversions_target), dd({ by: r.key, conv: 1, t: r.associate + ' · conversions' }))}
+            ${meter('Revenue', r.revenue_pct, `<b>${esc(inr(r.revenue))}</b>`, inr(r.revenue_target), dd({ by: r.key, t: r.associate + ' · revenue' }))}
           </div>
           <div class="pl-foot">
             ${badges(r).map((b) => `<span class="bd">${esc(b)}</span>`).join('')}
@@ -145,21 +148,14 @@ function prizeCards(prizes) {
     .join('');
 }
 
-function sourcesSection(sources) {
-  const items = sources
-    .map(
-      (s) => `<div class="src-item">
-        <div class="src-title">${esc(s.title)}</div>
-        <p class="src-desc">${esc(s.description)}</p>
-        <p class="src-desc">${esc(s.freshness)}${s.link ? ` · <a href="${esc(s.link)}" rel="noreferrer noopener" target="_blank">open the source</a>` : ''}</p>
-      </div>`,
-    )
-    .join('');
-  return `<div class="src">${items}</div>`;
-}
-
 export function renderPage(model) {
-  const { period, board, studios, totals, prizes, meta, sources } = model;
+  const { period, board, studios, totals, prizes } = model;
+  const names = new Set(board.map((r) => r.key));
+  const ddRows = (model.new_sales || []).map((r) => ({
+    d: r.day, tm: r.time, m: r.member_id, i: r.item, k: r.kind, s: r.studio,
+    b: r.sold_by, v: Math.round(r.revenue), c: r.conversion, u: names.has(r.sold_by.toLowerCase()) ? 0 : 1,
+  }));
+  const ddJson = JSON.stringify(ddRows).replace(/</g, '\\u003c');
   const teamPct = totals.conversions_target
     ? (totals.conversions / totals.conversions_target) * 100
     : 0;
@@ -174,15 +170,7 @@ export function renderPage(model) {
     warnings.push(`<section class="gm-card gm-alert" id="sold-by">
       <span class="gm-alert-icon" aria-hidden="true">⚠️</span>
       <p><b>${esc(totals.unassigned_sales)}</b> new-client sales have no challenge name in Sold By. Fill in Sold By on every sale in Momence, or the sale won't count for you.</p>
-    </section>`);
-  }
-  if (meta.origin === 'snapshot') {
-    const taken = meta.takenAt
-      ? new Date(meta.takenAt).toISOString().replace('T', ' ').slice(0, 16) + ' UTC'
-      : 'an earlier run';
-    warnings.push(`<section class="gm-card gm-alert" id="snapshot">
-      <span class="gm-alert-icon" aria-hidden="true">📋</span>
-      <p>Showing the copy of the sheet taken ${esc(taken)}${meta.sheetError ? ', because the live read failed' : ''}. It stops being live until the two Challenge tabs are published as CSV and their links are set on the deployment.</p>
+      <button type="button" class="gm-btn"${dd({ unassigned: 1, t: 'Sales with no challenge name in Sold By' })}>See these sales</button>
     </section>`);
   }
 
@@ -210,7 +198,7 @@ export function renderPage(model) {
         <noscript><button type="submit">Show</button></noscript>
       </form>
     </div>
-    <div class="gm-team" id="team-goal">
+    <div class="gm-team" id="team-goal"${dd({ conv: 1, t: 'Team · all conversions' })}>
       <div class="gm-team-top">
         <span>Team goal: conversions</span>
         <span><b>${esc(totals.conversions)}</b> of ${esc(totals.conversions_target)}</span>
@@ -253,23 +241,22 @@ export function renderPage(model) {
       <li>Revenue is everything new clients pay after discounts, single classes included. Retail, gift cards and money credits don't count.</li>
       <li>Use only the approved December offers. Returns, refunds, cancellations or transfers up to 10 January 2027 come off your totals.</li>
       <li>Duplicate profiles, split purchases or holding back sales lead to disqualification.</li>
-      <li>The board reads the Sales sheet twice a day, and the sheet fills from Momence. Questions go to Saachi or Mitali.</li>
+      <li>The board updates twice a day. Questions go to Saachi or Mitali.</li>
     </ul>
-  </details>
-
-  <details class="gm-card" id="sources">
-    <summary>Where these numbers come from</summary>
-    ${sourcesSection(sources)}
   </details>
 
   <p class="foot">
     ${esc(totals.latest_sale ? 'Latest sale counted: ' + totals.latest_sale + ' IST.' : 'No sales in the data yet.')}
-    ${esc(meta.origin === 'sheet' ? 'Read from the sheet' : 'Board built')} ${esc(new Date(meta.fetchedAt).toISOString().replace('T', ' ').slice(0, 16))} UTC.
-    <a href="/?view=${esc(period.id)}&amp;refresh=1">Refresh now</a> ·
-    <a href="/api/board?view=${esc(period.id)}">JSON</a>
+    <a href="/?view=${esc(period.id)}&amp;refresh=1">Refresh now</a>
   </p>
 </div>
 </div>
+<dialog id="dd" class="dd">
+  <div class="dd-head"><h3 id="dd-title"></h3><button type="button" class="dd-x" aria-label="Close">✕</button></div>
+  <p class="dd-sum" id="dd-sum"></p>
+  <div class="dd-scroll"><table class="dd-t"><thead><tr><th>Date</th><th>Member ID</th><th>Item</th><th>Studio</th><th>Sold by</th><th class="num">Value</th><th>Conv.</th></tr></thead><tbody id="dd-body"></tbody></table></div>
+</dialog>
+<script type="application/json" id="dd-data">${ddJson}</script>
 <script src="/app.js" defer></script>
 </body>
 </html>`;
