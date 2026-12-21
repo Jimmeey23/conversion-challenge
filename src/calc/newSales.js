@@ -26,7 +26,8 @@ export function newSales({ sales, prior, period, clients = new Map() }) {
     : (r) => !prior.has(r.member_id) && !(r.paying_member_id && prior.has(r.paying_member_id));
 
   // A member whose first real purchase came before the challenge started is
-  // already converted and can't convert again. Checked against the tracker's
+  // already converted: their December sales are repeat purchases and don't
+  // count at all, not for conversions and not for revenue. Checked against the tracker's
   // First Purchase Date and against every earlier sale in the feed.
   const convertedBefore = new Set();
   for (const [id, c] of clients) {
@@ -41,7 +42,7 @@ export function newSales({ sales, prior, period, clients = new Map() }) {
   }
 
   const rows = sales.filter(
-    (r) => r.day >= period.start && r.day <= period.end && r.kind !== 'Excluded' && r.revenue > 0 && isNew(r),
+    (r) => r.day >= period.start && r.day <= period.end && r.kind !== 'Excluded' && r.revenue > 0 && isNew(r) && !convertedBefore.has(r.member_id),
   );
 
   // Ordered so "first pack or membership" is decided the same way every run.
@@ -59,7 +60,7 @@ export function newSales({ sales, prior, period, clients = new Map() }) {
     const c = clients.get(r.member_id);
     const trialPass =
       !!c?.firstVisitPass && r.item.toLowerCase() === c.firstVisitPass && r.day <= visit.slice(0, 10);
-    const conversion = pack && afterVisit && !trialPass && r.day >= CHALLENGE_START && !convertedBefore.has(r.member_id) && !seen.has(r.member_id);
+    const conversion = pack && afterVisit && !trialPass && r.day >= CHALLENGE_START && !seen.has(r.member_id);
     if (conversion) seen.add(r.member_id);
     return {
       sale_id: r.sale_id,
@@ -76,7 +77,6 @@ export function newSales({ sales, prior, period, clients = new Map() }) {
       revenue: r.revenue,
       conversion: conversion ? 1 : 0,
       trial: trialPass ? 1 : 0,
-      prior_buyer: convertedBefore.has(r.member_id) ? 1 : 0,
       in_week: r.day >= period.weekStart && r.day <= period.weekEnd ? 1 : 0,
     };
   });
