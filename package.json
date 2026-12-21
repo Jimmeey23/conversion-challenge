@@ -1,0 +1,20 @@
+{
+  "name": "december-conversion-challenge",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Leaderboard for the Physique 57 December Conversion Challenge",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "check": "node src/selfcheck.js",
+    "snapshot": "node scripts/build-snapshot.mjs"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2"
+  }
+}

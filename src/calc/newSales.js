@@ -1,0 +1,41 @@
+// December sales by clients whose first-ever purchase was on or after
+// 1 October 2026, inside the chosen period. Marks each client's first class
+// pack or membership as the conversion.
+//
+// `prior` is the set of member ids with at least one sale before 1 Oct 2026,
+// worked out in the sheet itself (Challenge Prior tab), over the full history
+// back to July 2023. A member counts as known under either their own id or the
+// id that paid for them, which is how family and shared profiles are caught.
+
+const CONVERTING_KINDS = new Set(['Class pack', 'Membership']);
+
+export function newSales({ sales, prior, period }) {
+  const isNew = (r) => !prior.has(r.member_id) && !(r.paying_member_id && prior.has(r.paying_member_id));
+
+  const rows = sales.filter(
+    (r) => r.day >= period.start && r.day <= period.end && r.kind !== 'Excluded' && r.revenue > 0 && isNew(r),
+  );
+
+  // Ordered so "first pack or membership" is decided the same way every run.
+  rows.sort((a, b) => (a.day + a.time + a.sale_id).localeCompare(b.day + b.time + b.sale_id));
+
+  const seen = new Set();
+  return rows.map((r) => {
+    const pack = CONVERTING_KINDS.has(r.kind);
+    const conversion = pack && !seen.has(r.member_id);
+    if (conversion) seen.add(r.member_id);
+    return {
+      sale_id: r.sale_id,
+      member_id: r.member_id,
+      day: r.day,
+      time: r.time,
+      item: r.item,
+      kind: r.kind,
+      studio: r.studio,
+      sold_by: r.sold_by,
+      revenue: r.revenue,
+      conversion: conversion ? 1 : 0,
+      in_week: r.day >= period.weekStart && r.day <= period.weekEnd ? 1 : 0,
+    };
+  });
+}
