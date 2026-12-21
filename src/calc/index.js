@@ -35,7 +35,7 @@ export function prizes({ totals, studios }) {
 
 // Runs the whole chain for one period. Pure: same data in, same board out.
 export function computeAll(data, period) {
-  const nsRows = calcNewSales({ sales: data.sales, prior: data.prior, period });
+  const nsRows = calcNewSales({ sales: data.sales, prior: data.prior, period, clients: data.clients });
   const boardRows = calcBoard({ newSales: nsRows, targets: data.targets });
   const studioRows = calcStudios({
     newSales: nsRows,

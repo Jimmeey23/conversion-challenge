@@ -152,7 +152,7 @@ export function renderPage(model) {
   const { period, board, studios, totals, prizes } = model;
   const names = new Set(board.map((r) => r.key));
   const ddRows = (model.new_sales || []).map((r) => ({
-    d: r.day, tm: r.time, m: r.member_id, i: r.item, k: r.kind, s: r.studio,
+    d: r.day, tm: r.time, m: r.member_id, n: r.name, st: r.sheet_status, i: r.item, k: r.kind, s: r.studio,
     b: r.sold_by, v: Math.round(r.revenue), c: r.conversion, u: names.has(r.sold_by.toLowerCase()) ? 0 : 1,
   }));
   const ddJson = JSON.stringify(ddRows).replace(/</g, '\\u003c');
@@ -237,7 +237,7 @@ export function renderPage(model) {
     <ul>
       <li>Only sales from 15 to 31 December count, and only with your name in Sold By on Momence.</li>
       <li>A new client is anyone whose first-ever purchase at Physique 57 was on or after 1 October 2026.</li>
-      <li>A conversion is a new client buying a class pack or membership. Each client counts once.</li>
+      <li>A conversion is a new client's first purchase of anything except an intro offer: a single class, session, class pack or membership. Each client counts once.</li>
       <li>Revenue is everything new clients pay after discounts, single classes included. Retail, gift cards and money credits don't count.</li>
       <li>Use only the approved December offers. Returns, refunds, cancellations or transfers up to 10 January 2027 come off your totals.</li>
       <li>Duplicate profiles, split purchases or holding back sales lead to disqualification.</li>
@@ -254,7 +254,7 @@ export function renderPage(model) {
 <dialog id="dd" class="dd">
   <div class="dd-head"><h3 id="dd-title"></h3><button type="button" class="dd-x" aria-label="Close">✕</button></div>
   <p class="dd-sum" id="dd-sum"></p>
-  <div class="dd-scroll"><table class="dd-t"><thead><tr><th>Date</th><th>Member ID</th><th>Item</th><th>Studio</th><th>Sold by</th><th class="num">Value</th><th>Conv.</th></tr></thead><tbody id="dd-body"></tbody></table></div>
+  <div class="dd-scroll"><table class="dd-t"><thead><tr><th>Date</th><th>Client</th><th>Item</th><th>Studio</th><th>Sold by</th><th class="num">Value</th><th>Conv.</th><th>Tracker</th></tr></thead><tbody id="dd-body"></tbody></table></div>
 </dialog>
 <script type="application/json" id="dd-data">${ddJson}</script>
 <script src="/app.js" defer></script>

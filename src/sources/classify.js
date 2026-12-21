@@ -63,6 +63,7 @@ export function normaliseSale(row) {
     sale_id: String(row.sale_id ?? '').trim(),
     member_id: String(row.member_id ?? '').trim(),
     paying_member_id: String(row.paying_member_id ?? '').trim(),
+    member_name: String(row.member_name ?? row.customer_name ?? '').trim(),
     day,
     time,
     item: String(row.item ?? '').trim(),

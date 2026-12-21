@@ -100,6 +100,23 @@ export async function loadFromSheet() {
   return { sales, prior: new Set(prior), origin: 'sheet' };
 }
 
+// --- Client names ---------------------------------------------------------
+
+// Member Id -> { name, status } from the new-client tracker. Only these three
+// columns are kept; contact details in that sheet are never read into the app.
+export async function loadClients() {
+  if (!config.clientsCsvUrl) return new Map();
+  const rows = csvToObjects(await fetchCsv(config.clientsCsvUrl, 'Client tracker'));
+  const out = new Map();
+  for (const r of rows) {
+    const id = String(r['Member Id'] ?? '').trim();
+    if (!id) continue;
+    const name = [r['First Name'], r['Last Name']].map((v) => String(v ?? '').trim()).filter(Boolean).join(' ');
+    out.set(id, { name, status: String(r['Conversion Status'] ?? '').trim() });
+  }
+  return out;
+}
+
 // --- The snapshot committed with the app ----------------------------------
 
 export function loadFromSnapshot() {

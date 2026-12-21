@@ -1,5 +1,5 @@
 import { config } from '../config.js';
-import { loadSales } from './sheet.js';
+import { loadClients, loadSales } from './sheet.js';
 import { loadStudioTargets, loadTargets } from './files.js';
 
 let cache = null;
@@ -7,10 +7,17 @@ let inFlight = null;
 
 async function load() {
   const started = Date.now();
-  const feed = await loadSales();
+  const [feed, clients] = await Promise.all([
+    loadSales(),
+    loadClients().catch((err) => {
+      console.error('[clients] names unavailable:', err.message);
+      return new Map();
+    }),
+  ]);
   return {
     sales: feed.sales,
     prior: feed.prior,
+    clients,
     origin: feed.origin,
     takenAt: feed.takenAt || null,
     sheetError: feed.sheetError || null,

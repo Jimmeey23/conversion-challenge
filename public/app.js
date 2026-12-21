@@ -59,12 +59,12 @@
       list.length + (list.length === 1 ? ' sale' : ' sales') + ' \u00b7 ' + conv + ' conversions \u00b7 ' + inr(total);
     document.getElementById('dd-body').innerHTML = list.length
       ? list.map(function (r) {
-          return '<tr><td>' + esc(r.d) + ' <span class="dd-mut">' + esc((r.tm || '').slice(0, 5)) + '</span></td><td>' + esc(r.m) +
+          return '<tr><td>' + esc(r.d) + ' <span class="dd-mut">' + esc((r.tm || '').slice(0, 5)) + '</span></td><td>' + (r.n ? esc(r.n) + '<br>' : '') + '<span class="dd-mut">#' + esc(r.m) + '</span>' +
             '</td><td>' + esc(r.i) + ' <span class="dd-mut">' + esc(r.k) + '</span></td><td>' + esc(r.s) +
             '</td><td>' + (r.b ? esc(r.b) : '<span class="dd-blank">Blank</span>') + '</td><td class="num">' + inr(r.v) +
-            '</td><td>' + (r.c ? '<span class="dd-yes">Yes</span>' : '\u2013') + '</td></tr>';
+            '</td><td>' + (r.c ? '<span class="dd-yes">Yes</span>' : '\u2013') + '</td><td class="dd-mut">' + esc(r.st || '\u2013') + '</td></tr>';
         }).join('')
-      : '<tr><td colspan="7" class="dd-mut">No sales yet.</td></tr>';
+      : '<tr><td colspan="8" class="dd-mut">No sales yet.</td></tr>';
     if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
   };
   document.addEventListener('click', function (e) {

@@ -1,15 +1,16 @@
 // December sales by clients whose first-ever purchase was on or after
 // 1 October 2026, inside the chosen period. Marks each client's first class
-// pack or membership as the conversion.
+// purchase as the conversion. Any purchase counts except intro offers
+// (incl. Newcomers Special); retail, gift cards and credits are already Excluded.
 //
 // `prior` is the set of member ids with at least one sale before 1 Oct 2026,
 // worked out in the sheet itself (Challenge Prior tab), over the full history
 // back to July 2023. A member counts as known under either their own id or the
 // id that paid for them, which is how family and shared profiles are caught.
 
-const CONVERTING_KINDS = new Set(['Class pack', 'Membership']);
+const NON_CONVERTING_KINDS = new Set(['Intro offer', 'Newcomers Special', 'Excluded']);
 
-export function newSales({ sales, prior, period }) {
+export function newSales({ sales, prior, period, clients = new Map() }) {
   const isNew = (r) => !prior.has(r.member_id) && !(r.paying_member_id && prior.has(r.paying_member_id));
 
   const rows = sales.filter(
@@ -21,12 +22,14 @@ export function newSales({ sales, prior, period }) {
 
   const seen = new Set();
   return rows.map((r) => {
-    const pack = CONVERTING_KINDS.has(r.kind);
+    const pack = !NON_CONVERTING_KINDS.has(r.kind);
     const conversion = pack && !seen.has(r.member_id);
     if (conversion) seen.add(r.member_id);
     return {
       sale_id: r.sale_id,
       member_id: r.member_id,
+      name: clients.get(r.member_id)?.name || clients.get(r.paying_member_id)?.name || r.member_name || '',
+      sheet_status: clients.get(r.member_id)?.status || '',
       day: r.day,
       time: r.time,
       item: r.item,

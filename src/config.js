@@ -32,6 +32,13 @@ export const config = {
       'https://docs.google.com/spreadsheets/d/1HbGnJk-peffUp7XoXSlsL55924E9yUt8cP_h93cdTT0/edit',
   },
 
+  // New-client tracker (Member Id, names, Conversion Status). Used only for
+  // client names in the drill-down and as a cross-check on conversion status.
+  clientsCsvUrl: (
+    process.env.CLIENTS_CSV_URL ||
+    'https://docs.google.com/spreadsheets/d/149ILDqovzZA6FRUJKOwzutWdVqmqWBtWPfzG3A0zxTI/export?format=csv&gid=1398234978'
+  ).trim(),
+
   fetchTimeoutMs: num(process.env.FETCH_TIMEOUT_MS, 20000),
 
   // How long a read of the sheet is reused. The sheet itself fills from the
