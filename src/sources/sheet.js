@@ -115,6 +115,8 @@ export async function loadClients() {
     out.set(id, {
       name,
       status: String(r['Conversion Status'] ?? '').trim(),
+      // What paid for the first visit; buying it is not a conversion.
+      firstVisitPass: String(r['Membership Used'] ?? '').trim().toLowerCase(),
       isNew: /^new\b/i.test(String(r['Is New'] ?? '').trim()),
       // 'YYYY-MM-DD HH:MM', compared as text against the sale's day + time.
       firstVisit: String(r['First Visit Date'] ?? '').trim().slice(0, 16),

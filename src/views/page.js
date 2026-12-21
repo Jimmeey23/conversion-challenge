@@ -153,7 +153,7 @@ export function renderPage(model) {
   const names = new Set(board.map((r) => r.key));
   const ddRows = (model.new_sales || []).map((r) => ({
     d: r.day, tm: r.time, m: r.member_id, n: r.name, st: r.sheet_status, fv: r.first_visit, i: r.item, k: r.kind, s: r.studio,
-    b: r.sold_by, v: Math.round(r.revenue), c: r.conversion, u: names.has(r.sold_by.toLowerCase()) ? 0 : 1,
+    b: r.sold_by, v: Math.round(r.revenue), c: r.conversion, tr: r.trial, u: names.has(r.sold_by.toLowerCase()) ? 0 : 1,
   }));
   const ddJson = JSON.stringify(ddRows).replace(/</g, '\\u003c');
   const teamPct = totals.conversions_target
@@ -237,7 +237,7 @@ export function renderPage(model) {
     <ul>
       <li>Only sales from 15 to 31 December count, and only with your name in Sold By on Momence.</li>
       <li>A new client is anyone marked new in the client tracker whose first visit was on or after 1 October 2026. Repeat, staff and family visits don't count.</li>
-      <li>A conversion is a new client's first purchase of anything except an intro offer: a single class, session, class pack or membership. Each client counts once, and only for a sale on or after their first class visit.</li>
+      <li>A conversion is a new client's first purchase of anything except an intro offer: a single class, session, class pack or membership. Each client counts once, and only for a sale from 15 December on, made on or after their first class visit. The pass they used for that first visit doesn't count; the next purchase does.</li>
       <li>Revenue is everything new clients pay after discounts, single classes included. Retail, gift cards and money credits don't count.</li>
       <li>Use only the approved December offers. Returns, refunds, cancellations or transfers up to 10 January 2027 come off your totals.</li>
       <li>Duplicate profiles, split purchases or holding back sales lead to disqualification.</li>

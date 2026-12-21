@@ -9,6 +9,8 @@
 // id that paid for them, which is how family and shared profiles are caught.
 
 const NEW_SINCE = '2026-10-01';
+// Members new since October count, but only sales from the challenge start convert.
+const CHALLENGE_START = '2026-12-15';
 const NON_CONVERTING_KINDS = new Set(['Intro offer', 'Newcomers Special', 'Excluded']);
 
 export function newSales({ sales, prior, period, clients = new Map() }) {
@@ -37,7 +39,12 @@ export function newSales({ sales, prior, period, clients = new Map() }) {
     // tracker) converts. No visit on record means no conversion yet.
     const visit = clients.get(r.member_id)?.firstVisit || '';
     const afterVisit = !!visit && `${r.day} ${r.time}` >= visit;
-    const conversion = pack && afterVisit && !seen.has(r.member_id);
+    // The pass used for the first visit (bought on or before that day) is the
+    // trial, not a conversion; only a purchase after it can convert.
+    const c = clients.get(r.member_id);
+    const trialPass =
+      !!c?.firstVisitPass && r.item.toLowerCase() === c.firstVisitPass && r.day <= visit.slice(0, 10);
+    const conversion = pack && afterVisit && !trialPass && r.day >= CHALLENGE_START && !seen.has(r.member_id);
     if (conversion) seen.add(r.member_id);
     return {
       sale_id: r.sale_id,
@@ -53,6 +60,7 @@ export function newSales({ sales, prior, period, clients = new Map() }) {
       sold_by: r.sold_by,
       revenue: r.revenue,
       conversion: conversion ? 1 : 0,
+      trial: trialPass ? 1 : 0,
       in_week: r.day >= period.weekStart && r.day <= period.weekEnd ? 1 : 0,
     };
   });
