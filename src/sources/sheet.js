@@ -112,7 +112,12 @@ export async function loadClients() {
     const id = String(r['Member Id'] ?? '').trim();
     if (!id) continue;
     const name = [r['First Name'], r['Last Name']].map((v) => String(v ?? '').trim()).filter(Boolean).join(' ');
-    out.set(id, { name, status: String(r['Conversion Status'] ?? '').trim() });
+    out.set(id, {
+      name,
+      status: String(r['Conversion Status'] ?? '').trim(),
+      // 'YYYY-MM-DD HH:MM', compared as text against the sale's day + time.
+      firstVisit: String(r['First Visit Date'] ?? '').trim().slice(0, 16),
+    });
   }
   return out;
 }

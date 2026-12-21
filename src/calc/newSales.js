@@ -23,13 +23,18 @@ export function newSales({ sales, prior, period, clients = new Map() }) {
   const seen = new Set();
   return rows.map((r) => {
     const pack = !NON_CONVERTING_KINDS.has(r.kind);
-    const conversion = pack && !seen.has(r.member_id);
+    // Only a sale on or after the member's first visit (per the client
+    // tracker) converts. No visit on record means no conversion yet.
+    const visit = clients.get(r.member_id)?.firstVisit || '';
+    const afterVisit = !!visit && `${r.day} ${r.time}` >= visit;
+    const conversion = pack && afterVisit && !seen.has(r.member_id);
     if (conversion) seen.add(r.member_id);
     return {
       sale_id: r.sale_id,
       member_id: r.member_id,
       name: clients.get(r.member_id)?.name || clients.get(r.paying_member_id)?.name || r.member_name || '',
       sheet_status: clients.get(r.member_id)?.status || '',
+      first_visit: clients.get(r.member_id)?.firstVisit || '',
       day: r.day,
       time: r.time,
       item: r.item,
